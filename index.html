@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark — Find Your Connection</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose: #e8476a;
+  --rose-light: #f5768e;
+  --rose-pale: #fdf0f3;
+  --deep: #1a0a0f;
+  --warm: #3d1c27;
+  --cream: #fdf8f5;
+  --gold: #c9a96e;
+  --muted: #8a7070;
+  --border: #eedde3;
+  --success: #3d9970;
+  --radius: 18px;
+  --shadow: 0 4px 32px rgba(232,71,106,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--deep);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Playfair Display',serif}
+
+/* ---- SCREENS ---- */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+
+/* ---- LANDING ---- */
+#landing{background:var(--deep);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.land-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(232,71,106,0.25) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(201,169,110,0.15) 0%,transparent 50%);pointer-events:none}
+.land-nav{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 2rem;position:relative;z-index:2}
+.logo{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--rose-light);letter-spacing:-0.5px}
+.logo span{color:var(--gold)}
+.land-cta-nav{display:flex;gap:1rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.3);color:#fff}
+.btn-outline:hover{border-color:var(--rose-light);color:var(--rose-light)}
+.btn-rose{background:var(--rose);color:#fff}
+.btn-rose:hover{background:var(--rose-light);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15)}
+.btn-ghost:hover{background:rgba(255,255,255,0.15)}
+.land-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;position:relative;z-index:2}
+.land-hero h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1.1;margin-bottom:1.5rem;font-weight:400}
+.land-hero h1 em{color:var(--rose-light);font-style:italic}
+.land-hero p{font-size:1.1rem;color:rgba(255,255,255,0.65);max-width:480px;line-height:1.7;margin-bottom:2.5rem}
+.land-badges{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:3rem}
+.badge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:50px;padding:6px 16px;font-size:13px;color:rgba(255,255,255,0.8)}
+.land-hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.land-cards-preview{display:flex;gap:1.5rem;justify-content:center;margin-top:4rem;opacity:0.6;transform:perspective(600px) rotateX(8deg);pointer-events:none}
+.preview-card{width:120px;height:160px;border-radius:16px;overflow:hidden;position:relative;flex-shrink:0}
+.preview-card:nth-child(1){background:linear-gradient(135deg,#c9a96e,#e8476a);margin-top:20px}
+.preview-card:nth-child(2){background:linear-gradient(135deg,#e8476a,#c2185b)}
+.preview-card:nth-child(3){background:linear-gradient(135deg,#7b1fa2,#e8476a);margin-top:20px}
+.pc-inner{position:absolute;bottom:12px;left:12px;right:12px}
+.pc-inner .name{font-size:12px;font-weight:500;color:#fff}
+.pc-inner .age{font-size:11px;color:rgba(255,255,255,0.7)}
+
+/* ---- AUTH SCREENS ---- */
+#register-screen,#login-screen{background:var(--cream);display:none}
+#register-screen.active,#login-screen.active{display:flex;align-items:flex-start;justify-content:center;padding:2rem;min-height:100vh}
+.auth-wrap{width:100%;max-width:560px;padding:1rem 0 4rem}
+.auth-back{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:2rem;font-family:'DM Sans',sans-serif}
+.auth-back:hover{color:var(--rose)}
+.auth-logo{font-family:'Playfair Display',serif;font-size:2rem;color:var(--rose);margin-bottom:0.5rem}
+.auth-sub{color:var(--muted);font-size:15px;margin-bottom:2rem}
+.form-section{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
+.form-section-title{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:1rem}
+.field{margin-bottom:1rem}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:500;color:var(--warm);margin-bottom:6px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=url],select,textarea{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--deep);background:#fff;outline:none;transition:border 0.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--rose)}
+textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.intent-btns{display:flex;gap:8px;flex-wrap:wrap}
+.intent-btn{padding:8px 16px;border-radius:50px;border:1px solid var(--border);background:#fff;font-size:13px;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.intent-btn.selected,.intent-btn:hover{border-color:var(--rose);color:var(--rose);background:var(--rose-pale)}
+.photo-upload-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.photo-slot{aspect-ratio:3/4;border:1.5px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;background:var(--rose-pale);transition:border-color 0.2s}
+.photo-slot:hover{border-color:var(--rose)}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot .plus{font-size:20px;color:var(--muted)}
+.photo-slot .rm{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.social-opts{display:flex;gap:8px;flex-direction:column}
+.social-opt{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s}
+.social-opt.selected{border-color:var(--rose);background:var(--rose-pale)}
+.social-opt input[type=radio]{accent-color:var(--rose)}
+.social-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.si-ig{background:#e1306c;color:#fff}
+.si-fb{background:#1877f2;color:#fff}
+.si-li{background:#0077b5;color:#fff}
+.social-url-wrap{margin-top:8px;display:none}
+.social-url-wrap.show{display:block}
+.submit-btn{width:100%;padding:14px;background:var(--rose);color:#fff;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:1rem;transition:all 0.2s}
+.submit-btn:hover{background:var(--rose-light);transform:translateY(-1px)}
+.auth-switch{text-align:center;margin-top:1rem;font-size:14px;color:var(--muted)}
+.auth-switch a{color:var(--rose);cursor:pointer;text-decoration:none;font-weight:500}
+.err-msg{color:#c62828;font-size:13px;margin-top:6px}
+
+/* ---- PENDING SCREEN ---- */
+#pending-screen{background:var(--cream);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:2rem}
+#pending-screen.active{display:flex}
+.pending-icon{font-size:64px;margin-bottom:1.5rem}
+.pending-screen h2{font-size:2rem;color:var(--rose);margin-bottom:1rem}
+.pending-screen p{color:var(--muted);max-width:400px;line-height:1.7;margin-bottom:1.5rem}
+
+/* ---- MAIN APP ---- */
+#app-screen{display:none}
+#app-screen.active{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:72px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:1.5rem 0;gap:0.5rem;flex-shrink:0}
+.sidebar-logo{font-family:'Playfair Display',serif;color:var(--rose);font-size:1.4rem;margin-bottom:1rem}
+.nav-btn{width:44px;height:44px;border-radius:12px;border:none;background:none;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:var(--muted);transition:all 0.2s;position:relative}
+.nav-btn:hover,.nav-btn.active{background:var(--rose-pale);color:var(--rose)}
+.nav-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--rose);border-radius:50%;border:2px solid #fff}
+.sidebar-spacer{flex:1}
+.avatar-nav{width:36px;height:36px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid var(--border)}
+.avatar-nav img{width:100%;height:100%;object-fit:cover}
+.main-content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.view{display:none;flex:1;overflow-y:auto;overflow-x:hidden}
+.view.active{display:flex;flex-direction:column}
+
+/* ---- DISCOVER VIEW ---- */
+#discover-view{padding:2rem}
+.view-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.view-header h2{font-size:1.5rem}
+.filter-row{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.filter-chip{padding:6px 14px;border-radius:50px;border:1px solid var(--border);background:#fff;font-size:13px;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.filter-chip.on{border-color:var(--rose);color:var(--rose);background:var(--rose-pale)}
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem}
+.profile-card{background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;position:relative}
+.profile-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(232,71,106,0.15)}
+.profile-card-img{aspect-ratio:3/4;background:#eedde3;position:relative;overflow:hidden}
+.profile-card-img img{width:100%;height:100%;object-fit:cover}
+.profile-card-img .intent-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;padding:3px 10px;border-radius:50px;backdrop-filter:blur(4px)}
+.profile-card-body{padding:1rem}
+.pc-name{font-weight:500;font-size:15px;margin-bottom:2px}
+.pc-meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+.pc-actions{display:flex;gap:8px}
+.like-btn,.pass-btn{flex:1;padding:8px;border-radius:10px;border:none;cursor:pointer;font-size:16px;transition:all 0.2s}
+.like-btn{background:var(--rose-pale);color:var(--rose)}
+.like-btn:hover,.like-btn.liked{background:var(--rose);color:#fff}
+.pass-btn{background:#f5f5f5;color:var(--muted)}
+.pass-btn:hover{background:#eee}
+.verified-badge{position:absolute;top:10px;right:10px;background:var(--success);color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center}
+
+/* ---- PROFILE MODAL ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,10,15,0.6);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);max-width:500px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 80px rgba(0,0,0,0.3)}
+.modal-photos{position:relative;height:320px;overflow:hidden}
+.modal-photos img{width:100%;height:100%;object-fit:cover}
+.modal-photos-nav{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.photo-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);cursor:pointer;transition:background 0.2s}
+.photo-dot.on{background:#fff}
+.modal-body{padding:1.5rem}
+.modal-name-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem}
+.modal-name{font-size:1.4rem;font-weight:600}
+.modal-age{font-size:1rem;color:var(--muted)}
+.modal-location{font-size:13px;color:var(--muted);margin-bottom:0.75rem}
+.modal-intent{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:500;margin-bottom:1rem}
+.intent-fun{background:#fff3e0;color:#e65100}
+.intent-serious{background:#fce4ec;color:#c62828}
+.intent-friendship{background:#e8f5e9;color:#2e7d32}
+.modal-bio{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:1rem}
+.modal-details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.detail-item{background:var(--rose-pale);border-radius:10px;padding:10px 12px}
+.detail-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.detail-value{font-size:13px;font-weight:500;color:var(--deep)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions .like-btn,.modal-actions .pass-btn{padding:12px}
+.report-btn{padding:12px;background:#fff3f3;color:#c62828;border:1px solid #ffd5d5;border-radius:10px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.report-btn:hover{background:#ffd5d5}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* ---- MATCHES VIEW ---- */
+#matches-view{padding:2rem}
+.matches-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1.2rem}
+.match-card{background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:transform 0.2s}
+.match-card:hover{transform:translateY(-3px)}
+.match-card-img{aspect-ratio:1;background:#eedde3;overflow:hidden}
+.match-card-img img{width:100%;height:100%;object-fit:cover}
+.match-card-body{padding:12px}
+.match-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.match-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread-dot{display:inline-block;width:8px;height:8px;background:var(--rose);border-radius:50%;margin-left:6px;vertical-align:middle}
+
+/* ---- CHAT VIEW ---- */
+#chat-view{display:none;flex-direction:column;height:100%}
+#chat-view.active{display:flex}
+.chat-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;background:#fff}
+.chat-avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.chat-avatar img{width:100%;height:100%;object-fit:cover}
+.chat-user-info .name{font-size:15px;font-weight:500}
+.chat-user-info .status{font-size:12px;color:var(--success)}
+.chat-back{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);margin-right:4px}
+.chat-block-btn{margin-left:auto;background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif}
+.chat-block-btn:hover{border-color:#c62828;color:#c62828}
+.messages-wrap{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:68%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;position:relative}
+.msg.mine{background:var(--rose);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.theirs{background:#fff;color:var(--deep);align-self:flex-start;border-bottom-left-radius:4px;border:1px solid var(--border)}
+.msg-time{font-size:10px;opacity:0.6;margin-top:3px;display:block;text-align:right}
+.chat-input-wrap{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;background:#fff;flex-shrink:0}
+.chat-input{flex:1;border:1px solid var(--border);border-radius:22px;padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;resize:none;max-height:100px;line-height:1.5}
+.chat-input:focus{border-color:var(--rose)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--rose);border:none;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background 0.2s}
+.send-btn:hover{background:var(--rose-light)}
+
+/* ---- MY PROFILE VIEW ---- */
+#profile-view{padding:2rem}
+.my-profile-card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;max-width:480px;margin:0 auto}
+.my-profile-cover{height:180px;background:linear-gradient(135deg,var(--rose),var(--warm));position:relative;display:flex;align-items:center;justify-content:center;font-size:4rem}
+.my-avatar-wrap{position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;overflow:hidden;border:4px solid #fff;background:#eedde3}
+.my-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.my-profile-info{padding:3rem 1.5rem 1.5rem;text-align:center}
+.my-name{font-size:1.4rem;margin-bottom:4px}
+.my-meta{color:var(--muted);font-size:14px;margin-bottom:1rem}
+.my-photos-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 1.5rem 1.5rem}
+.my-photo-slot{aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--rose-pale);border:1px solid var(--border)}
+.my-photo-slot img{width:100%;height:100%;object-fit:cover}
+.logout-btn{background:none;border:1px solid var(--border);border-radius:50px;padding:8px 20px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--muted);margin-top:1rem;transition:all 0.2s}
+.logout-btn:hover{border-color:#c62828;color:#c62828}
+
+/* ---- REPORT MODAL ---- */
+.report-modal{background:#fff;border-radius:var(--radius);max-width:400px;width:100%;padding:1.5rem}
+.report-modal h3{font-size:1.1rem;margin-bottom:1rem}
+.report-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.report-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;transition:all 0.2s}
+.report-opt:hover{border-color:var(--rose);background:var(--rose-pale);color:var(--rose)}
+.report-actions{display:flex;gap:8px;justify-content:flex-end}
+.cancel-btn{padding:8px 18px;border:1px solid var(--border);border-radius:50px;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+.danger-btn{padding:8px 18px;border:none;border-radius:50px;background:#c62828;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+
+/* ---- TOAST ---- */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--deep);color:#fff;padding:10px 24px;border-radius:50px;font-size:14px;z-index:999;transition:transform 0.3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ---- EMPTY STATE ---- */
+.empty-state{text-align:center;padding:3rem 2rem;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:1rem}
+.empty-state p{font-size:15px}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:640px){
+  .photo-upload-grid{grid-template-columns:repeat(3,1fr)}
+  .field-row{grid-template-columns:1fr}
+  .profiles-grid{grid-template-columns:repeat(2,1fr)}
+  .sidebar{width:56px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LANDING -->
+<div class="screen active" id="landing">
+  <div class="land-bg"></div>
+  <nav class="land-nav">
+    <div class="logo">Spark<span>.</span></div>
+    <div class="land-cta-nav">
+      <button class="btn btn-outline" onclick="showScreen('login-screen')">Sign in</button>
+      <button class="btn btn-rose" onclick="showScreen('register-screen')">Join free</button>
+    </div>
+  </nav>
+  <div class="land-hero">
+    <h1>Find your<br><em>real</em> connection</h1>
+    <p>Meet verified, genuine people. Whether you're looking for fun, something serious, or a great friendship — Spark is your space.</p>
+    <div class="land-badges">
+      <span class="badge">✓ Verified profiles only</span>
+      <span class="badge">💬 Mutual match to chat</span>
+      <span class="badge">🛡️ Safe & private</span>
+    </div>
+    <div class="land-hero-btns">
+      <button class="btn btn-rose" style="font-size:16px;padding:14px 32px" onclick="showScreen('register-screen')">Create your profile</button>
+      <button class="btn btn-ghost" onclick="showScreen('login-screen')">I have an account</button>
+    </div>
+  </div>
+  <div class="land-cards-preview">
+    <div class="preview-card"><div class="pc-inner"><div class="name">Mia, 26</div><div class="age">Serious</div></div></div>
+    <div class="preview-card"><div class="pc-inner"><div class="name">Jake, 29</div><div class="age">Friendship</div></div></div>
+    <div class="preview-card"><div class="pc-inner"><div class="name">Priya, 24</div><div class="age">Fun</div></div></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen" id="register-screen">
+  <div class="auth-wrap">
+    <button class="auth-back" onclick="showScreen('landing')">← Back</button>
+    <div class="auth-logo">Spark.</div>
+    <div class="auth-sub">Create your profile to get started</div>
+
+    <div class="form-section">
+      <div class="form-section-title">Basic info</div>
+      <div class="field-row">
+        <div class="field"><label>First name</label><input type="text" id="r-fname" placeholder="Your name"></div>
+        <div class="field"><label>Age</label><input type="date" id="r-dob" placeholder="Date of birth"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Gender</label>
+          <select id="r-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option></select>
+        </div>
+        <div class="field"><label>City</label><input type="text" id="r-city" placeholder="Your city"></div>
+      </div>
+      <div class="field"><label>Bio (tell people about yourself)</label><textarea id="r-bio" placeholder="I love hiking, coffee, and bad puns..."></textarea></div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Looking for</div>
+      <div class="intent-btns">
+        <button class="intent-btn" data-intent="Fun" onclick="selectIntent(this)">😄 Fun</button>
+        <button class="intent-btn" data-intent="Serious" onclick="selectIntent(this)">💍 Serious relationship</button>
+        <button class="intent-btn" data-intent="Friendship" onclick="selectIntent(this)">🤝 Friendship</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Your photos (up to 5)</div>
+      <div class="photo-upload-grid" id="photo-grid">
+        <div class="photo-slot" onclick="triggerUpload(0)" data-idx="0"><span class="plus">+</span></div>
+        <div class="photo-slot" onclick="triggerUpload(1)" data-idx="1"><span class="plus">+</span></div>
+        <div class="photo-slot" onclick="triggerUpload(2)" data-idx="2"><span class="plus">+</span></div>
+        <div class="photo-slot" onclick="triggerUpload(3)" data-idx="3"><span class="plus">+</span></div>
+        <div class="photo-slot" onclick="triggerUpload(4)" data-idx="4"><span class="plus">+</span></div>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Social verification (required)</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6">We require one social profile to verify you're a real person. Your profile URL will be reviewed by our team.</p>
+      <div class="social-opts">
+        <div class="social-opt" onclick="selectSocial('instagram',this)">
+          <input type="radio" name="social" value="instagram">
+          <div class="social-icon si-ig">📷</div>
+          <div><div style="font-size:14px;font-weight:500">Instagram</div><div style="font-size:12px;color:var(--muted)">instagram.com/yourhandle</div></div>
+        </div>
+        <div class="social-opt" onclick="selectSocial('facebook',this)">
+          <input type="radio" name="social" value="facebook">
+          <div class="social-icon si-fb">f</div>
+          <div><div style="font-size:14px;font-weight:500">Facebook</div><div style="font-size:12px;color:var(--muted)">facebook.com/yourprofile</div></div>
+        </div>
+        <div class="social-opt" onclick="selectSocial('linkedin',this)">
+          <input type="radio" name="social" value="linkedin">
+          <div class="social-icon si-li">in</div>
+          <div><div style="font-size:14px;font-weight:500">LinkedIn</div><div style="font-size:12px;color:var(--muted)">linkedin.com/in/yourprofile</div></div>
+        </div>
+      </div>
+      <div class="social-url-wrap" id="social-url-wrap">
+        <div class="field" style="margin-top:12px"><label id="social-url-label">Profile URL</label><input type="url" id="r-social-url" placeholder="https://..."></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Account</div>
+      <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="Min 8 characters"></div>
+    </div>
+
+    <div class="err-msg" id="r-err"></div>
+    <button class="submit-btn" onclick="doRegister()">Submit for verification →</button>
+    <div class="auth-switch">Already a member? <a onclick="showScreen('login-screen')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="login-screen">
+  <div class="auth-wrap" style="max-width:400px;display:flex;flex-direction:column;justify-content:center;min-height:100vh;padding:2rem">
+    <button class="auth-back" onclick="showScreen('landing')">← Back</button>
+    <div class="auth-logo">Spark.</div>
+    <div class="auth-sub">Welcome back</div>
+    <div class="form-section">
+      <div class="field"><label>Email</label><input type="email" id="l-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="Password"></div>
+    </div>
+    <div class="err-msg" id="l-err"></div>
+    <button class="submit-btn" onclick="doLogin()">Sign in</button>
+    <div class="auth-switch" style="margin-top:1rem">New here? <a onclick="showScreen('register-screen')">Create account</a></div>
+    <div style="margin-top:1rem;text-align:center">
+      <a style="font-size:13px;color:var(--rose);cursor:pointer" onclick="demoLogin()">→ Try demo (skip verification)</a>
+    </div>
+  </div>
+</div>
+
+<!-- PENDING -->
+<div class="screen" id="pending-screen">
+  <div class="pending-icon">⏳</div>
+  <h2>Almost there!</h2>
+  <p>Your profile is under review. We verify every member using their social profile. You'll receive an email once approved — usually within 24 hours.</p>
+  <button class="btn btn-rose" onclick="approveAndEnter()">Simulate approval (demo)</button>
+  <button class="auth-back" style="margin-top:1rem" onclick="showScreen('landing')">Back to home</button>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="app-screen">
+  <div class="sidebar">
+    <div class="sidebar-logo">S</div>
+    <button class="nav-btn active" id="nav-discover" title="Discover" onclick="switchView('discover')">🔍</button>
+    <button class="nav-btn" id="nav-matches" title="Matches & Chat" onclick="switchView('matches')">💬<span class="nav-badge" id="matches-badge" style="display:none"></span></button>
+    <button class="nav-btn" id="nav-profile" title="My Profile" onclick="switchView('profile')">👤</button>
+    <div class="sidebar-spacer"></div>
+    <div class="avatar-nav" onclick="switchView('profile')">
+      <img id="nav-avatar" src="" alt="me">
+    </div>
+  </div>
+  <div class="main-content">
+    <!-- DISCOVER -->
+    <div class="view active" id="discover-view">
+      <div class="view-header">
+        <h2>Discover</h2>
+        <span style="font-size:13px;color:var(--muted)" id="discover-count"></span>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip on" data-filter="all" onclick="filterProfiles(this,'all')">Everyone</button>
+        <button class="filter-chip" data-filter="Fun" onclick="filterProfiles(this,'Fun')">😄 Fun</button>
+        <button class="filter-chip" data-filter="Serious" onclick="filterProfiles(this,'Serious')">💍 Serious</button>
+        <button class="filter-chip" data-filter="Friendship" onclick="filterProfiles(this,'Friendship')">🤝 Friendship</button>
+      </div>
+      <div class="profiles-grid" id="profiles-grid"></div>
+    </div>
+
+    <!-- MATCHES -->
+    <div class="view" id="matches-view">
+      <div class="view-header"><h2>Matches</h2></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1.5rem">When both of you like each other, you can chat!</p>
+      <div class="matches-list" id="matches-list"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="view" id="chat-view">
+      <div class="chat-header">
+        <button class="chat-back" onclick="switchView('matches')">←</button>
+        <div class="chat-avatar"><img id="chat-avatar" src="" alt=""></div>
+        <div class="chat-user-info">
+          <div class="name" id="chat-name"></div>
+          <div class="status">● Online</div>
+        </div>
+        <button class="chat-block-btn" onclick="openBlockModal()">🚫 Block</button>
+      </div>
+      <div class="messages-wrap" id="messages-wrap"></div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="Type a message..." rows="1" onkeydown="chatKeydown(event)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+
+    <!-- MY PROFILE -->
+    <div class="view" id="profile-view">
+      <div class="my-profile-card">
+        <div class="my-profile-cover">
+          <div>💖</div>
+          <div class="my-avatar-wrap"><img id="my-avatar" src="" alt=""></div>
+        </div>
+        <div class="my-profile-info">
+          <div class="my-name serif" id="my-name"></div>
+          <div class="my-meta" id="my-meta"></div>
+          <span class="modal-intent" id="my-intent-badge"></span>
+        </div>
+        <div class="my-photos-grid" id="my-photos-grid"></div>
+        <div style="padding:0 1.5rem 1.5rem;text-align:center">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:0.5rem" id="my-bio-disp"></div>
+          <button class="logout-btn" onclick="doLogout()">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-photos">
+      <img id="modal-img" src="" alt="">
+      <div class="modal-photos-nav" id="modal-dots"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-name-row">
+        <div>
+          <div class="modal-name serif" id="modal-name"></div>
+          <div class="modal-location" id="modal-location"></div>
+        </div>
+        <div class="verified-badge" title="Verified">✓</div>
+      </div>
+      <span class="modal-intent" id="modal-intent"></span>
+      <div class="modal-bio" id="modal-bio"></div>
+      <div class="modal-details" id="modal-details"></div>
+      <div class="modal-actions">
+        <button class="pass-btn" style="flex:0.5" onclick="closeModal()">✕</button>
+        <button class="like-btn" style="flex:1" id="modal-like-btn" onclick="modalLike()">♥ Like</button>
+        <button class="report-btn" onclick="openReportModal()">⚑ Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="report-modal">
+  <div class="report-modal">
+    <h3>Report this profile</h3>
+    <div class="report-opts">
+      <div class="report-opt" onclick="selectReport(this)">🚫 Fake or impersonation</div>
+      <div class="report-opt" onclick="selectReport(this)">⚠️ Inappropriate photos</div>
+      <div class="report-opt" onclick="selectReport(this)">💬 Harassment or spam</div>
+      <div class="report-opt" onclick="selectReport(this)">❌ Scam or fraud</div>
+      <div class="report-opt" onclick="selectReport(this)">🔞 Underage user</div>
+    </div>
+    <div class="report-actions">
+      <button class="cancel-btn" onclick="closeReportModal()">Cancel</button>
+      <button class="danger-btn" onclick="submitReport()">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK MODAL -->
+<div class="modal-overlay" id="block-modal">
+  <div class="report-modal">
+    <h3 id="block-modal-title">Block this user?</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6">They won't be able to see your profile, send messages, or appear in your discover feed. You can unblock from settings anytime.</p>
+    <div class="report-actions">
+      <button class="cancel-btn" onclick="closeBlockModal()">Cancel</button>
+      <button class="danger-btn" onclick="submitBlock()">Block user</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const DB_KEY='spark_db';
+function getDB(){return JSON.parse(localStorage.getItem(DB_KEY)||'{"users":{},"sessions":{}}')}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+
+const DEMO_PROFILES=[
+  {id:'d1',name:'Priya',age:24,gender:'Female',city:'Mumbai',bio:'Chai lover, bookworm, and serial overthinker. Looking for someone who can keep up with my book recommendations and bad puns.',intent:'Serious',photos:['https://i.pravatar.cc/400?img=47','https://i.pravatar.cc/400?img=48'],social:'instagram',verified:true},
+  {id:'d2',name:'Arjun',age:28,gender:'Male',city:'Bangalore',bio:"Startup guy by day, amateur chef by night. I make a mean biryani. Let's grab coffee and see where it goes.",intent:'Fun',photos:['https://i.pravatar.cc/400?img=12','https://i.pravatar.cc/400?img=11'],social:'linkedin',verified:true},
+  {id:'d3',name:'Sofia',age:26,gender:'Female',city:'Pune',bio:'Travel addict who has visited 18 countries. My love language is exploring new places together.',intent:'Friendship',photos:['https://i.pravatar.cc/400?img=44','https://i.pravatar.cc/400?img=45'],social:'facebook',verified:true},
+  {id:'d4',name:'Rahul',age:31,gender:'Male',city:'Delhi',bio:'Fitness coach, dog dad, and weekend hiker. If you like mountains more than malls, we will get along great.',intent:'Serious',photos:['https://i.pravatar.cc/400?img=15','https://i.pravatar.cc/400?img=16'],social:'instagram',verified:true},
+  {id:'d5',name:'Ananya',age:23,gender:'Female',city:'Hyderabad',bio:"PhD student, occasional poet, permanent coffee addict. I'm a good listener and an even better friend.",intent:'Friendship',photos:['https://i.pravatar.cc/400?img=41','https://i.pravatar.cc/400?img=42'],social:'linkedin',verified:true},
+  {id:'d6',name:'Dev',age:27,gender:'Male',city:'Chennai',bio:'Product designer with a love for jazz and terrible puns. Looking for genuine connections over pretense.',intent:'Fun',photos:['https://i.pravatar.cc/400?img=18','https://i.pravatar.cc/400?img=19'],social:'instagram',verified:true},
+];
+
+let currentUser=null;
+let viewingProfile=null;
+let chatTarget=null;
+let currentPhotoIdx=0;
+let uploadingSlot=0;
+let photoDataURLs=[null,null,null,null,null];
+let selectedIntent='';
+let selectedSocial='';
+let blockedUsers=JSON.parse(localStorage.getItem('spark_blocked')||'[]');
+let likes=JSON.parse(localStorage.getItem('spark_likes')||'{}');
+let messages=JSON.parse(localStorage.getItem('spark_msgs')||'{}');
+let selectedReportOpt=null;
+
+// ---- SCREEN NAV ----
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='';});
+  const el=document.getElementById(id);
+  el.classList.add('active');
+  if(id==='register-screen'||id==='login-screen'){el.style.display='flex';}
+  else if(id==='pending-screen'){el.style.display='flex';}
+}
+
+// ---- AUTH ----
+let pendingUser=null;
+
+function doRegister(){
+  const fname=document.getElementById('r-fname').value.trim();
+  const dob=document.getElementById('r-dob').value;
+  const gender=document.getElementById('r-gender').value;
+  const city=document.getElementById('r-city').value.trim();
+  const bio=document.getElementById('r-bio').value.trim();
+  const email=document.getElementById('r-email').value.trim().toLowerCase();
+  const pass=document.getElementById('r-pass').value;
+  const socialUrl=document.getElementById('r-social-url').value.trim();
+  const err=document.getElementById('r-err');
+  if(!fname||!dob||!gender||!city||!email||!pass){err.textContent='Please fill in all required fields.';return;}
+  if(!selectedIntent){err.textContent='Please select what you are looking for.';return;}
+  if(!selectedSocial||!socialUrl){err.textContent='Please provide a social media profile URL.';return;}
+  if(pass.length<8){err.textContent='Password must be at least 8 characters.';return;}
+  const db=getDB();
+  if(db.users[email]){err.textContent='This email is already registered.';return;}
+  const age=new Date().getFullYear()-new Date(dob).getFullYear();
+  if(age<18){err.textContent='You must be 18 or older to join.';return;}
+  const photos=photoDataURLs.filter(Boolean);
+  const uid='u_'+Date.now();
+  pendingUser={id:uid,name:fname,age,gender,city,bio,intent:selectedIntent,email,pass,social:selectedSocial,socialUrl,photos,verified:false,pending:true};
+  db.users[email]=pendingUser;
+  saveDB(db);
+  err.textContent='';
+  showScreen('pending-screen');
+}
+
+function approveAndEnter(){
+  if(!pendingUser)return;
+  const db=getDB();
+  db.users[pendingUser.email].verified=true;
+  db.users[pendingUser.email].pending=false;
+  saveDB(db);
+  currentUser=db.users[pendingUser.email];
+  enterApp();
+}
+
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim().toLowerCase();
+  const pass=document.getElementById('l-pass').value;
+  const err=document.getElementById('l-err');
+  const db=getDB();
+  const u=db.users[email];
+  if(!u||u.pass!==pass){err.textContent='Invalid email or password.';return;}
+  if(u.pending){err.textContent='Your account is still under review.';return;}
+  if(!u.verified){err.textContent='Your account has not been verified yet.';return;}
+  currentUser=u;
+  enterApp();
+}
+
+function demoLogin(){
+  currentUser={id:'demo',name:'You',age:25,gender:'',city:'Mumbai',bio:'Demo user exploring Spark!',intent:'Fun',email:'demo@spark.app',photos:['https://i.pravatar.cc/400?img=33'],verified:true,social:'instagram'};
+  enterApp();
+}
+
+function doLogout(){
+  currentUser=null;showScreen('landing');
+}
+
+// ---- APP ----
+function enterApp(){
+  showScreen('app-screen');
+  renderNavAvatar();
+  renderMyProfile();
+  renderDiscover('all');
+  renderMatches();
+}
+
+function renderNavAvatar(){
+  const img=document.getElementById('nav-avatar');
+  img.src=(currentUser.photos&&currentUser.photos[0])||'https://i.pravatar.cc/60?img=33';
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(v+'-view').classList.add('active');
+  const navBtn=document.getElementById('nav-'+v);
+  if(navBtn)navBtn.classList.add('active');
+}
+
+// ---- DISCOVER ----
+function getVisibleProfiles(filter){
+  const all=[...DEMO_PROFILES];
+  const db=getDB();
+  Object.values(db.users).forEach(u=>{if(u.verified&&u.id!==currentUser.id)all.push(u);});
+  return all.filter(p=>{
+    if(blockedUsers.includes(p.id))return false;
+    if(filter&&filter!=='all'&&p.intent!==filter)return false;
+    return true;
+  });
+}
+
+function renderDiscover(filter){
+  const grid=document.getElementById('profiles-grid');
+  const profiles=getVisibleProfiles(filter);
+  document.getElementById('discover-count').textContent=profiles.length+' people nearby';
+  if(!profiles.length){grid.innerHTML='<div class="empty-state"><div class="icon">🌸</div><p>No profiles yet. Invite friends!</p></div>';return;}
+  grid.innerHTML=profiles.map(p=>{
+    const photo=(p.photos&&p.photos[0])||'https://i.pravatar.cc/400?img=50';
+    const myLikes=likes[currentUser.id]||[];
+    const isLiked=myLikes.includes(p.id);
+    const intentMap={Fun:'😄 Fun',Serious:'💍 Serious',Friendship:'🤝 Friendship'};
+    return`<div class="profile-card" onclick="openProfile('${p.id}')">
+      <div class="profile-card-img">
+        <img src="${photo}" alt="${p.name}" loading="lazy">
+        <span class="intent-tag">${intentMap[p.intent]||p.intent}</span>
+        <span class="verified-badge" title="Verified">✓</span>
+      </div>
+      <div class="profile-card-body">
+        <div class="pc-name">${p.name}, ${p.age}</div>
+        <div class="pc-meta">📍 ${p.city}</div>
+        <div class="pc-actions">
+          <button class="pass-btn" onclick="event.stopPropagation()">✕</button>
+          <button class="like-btn${isLiked?' liked':''}" onclick="event.stopPropagation();toggleLike('${p.id}',this)">${isLiked?'♥ Liked':'♡ Like'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProfiles(btn,filter){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  renderDiscover(filter);
+}
+
+// ---- LIKES ----
+function toggleLike(profileId,btn){
+  if(!likes[currentUser.id])likes[currentUser.id]=[];
+  const arr=likes[currentUser.id];
+  const idx=arr.indexOf(profileId);
+  if(idx>-1){
+    arr.splice(idx,1);
+    btn.classList.remove('liked');btn.innerHTML='♡ Like';
+  } else {
+    arr.push(profileId);
+    btn.classList.add('liked');btn.innerHTML='♥ Liked';
+    checkMutualLike(profileId);
+  }
+  localStorage.setItem('spark_likes',JSON.stringify(likes));
+  renderMatches();
+}
+
+function checkMutualLike(theirId){
+  const theirLikes=likes[theirId]||[];
+  if(theirLikes.includes(currentUser.id)){
+    showToast("🎉 It's a match! You can now chat.");
+    document.getElementById('matches-badge').style.display='block';
+  }
+}
+
+function isMutualMatch(theirId){
+  const myLikes=likes[currentUser.id]||[];
+  const theirLikes=likes[theirId]||[];
+  return myLikes.includes(theirId)&&theirLikes.includes(currentUser.id);
+}
+
+// ---- MATCHES ----
+function renderMatches(){
+  const list=document.getElementById('matches-list');
+  const all=[...DEMO_PROFILES];
+  const db=getDB();
+  Object.values(db.users).forEach(u=>{if(u.verified&&u.id!==currentUser.id)all.push(u);});
+  // For demo: first 3 demo profiles are auto-mutual
+  const demoMutual=['d1','d2','d3'];
+  const matches=all.filter(p=>{
+    if(blockedUsers.includes(p.id))return false;
+    if(demoMutual.includes(p.id))return true;
+    return isMutualMatch(p.id);
+  });
+  if(!matches.length){list.innerHTML='<div class="empty-state"><div class="icon">💫</div><p>Like profiles to get matches. Mutual likes unlock chat!</p></div>';return;}
+  list.innerHTML=matches.map(p=>{
+    const photo=(p.photos&&p.photos[0])||'https://i.pravatar.cc/400?img=50';
+    const convo=messages[getChatKey(p.id)]||[];
+    const last=convo.length?convo[convo.length-1].text:'Say hello! 👋';
+    return`<div class="match-card" onclick="openChat('${p.id}')">
+      <div class="match-card-img"><img src="${photo}" alt="${p.name}" loading="lazy"></div>
+      <div class="match-card-body">
+        <div class="match-name">${p.name}</div>
+        <div class="match-preview">${last}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- PROFILE MODAL ----
+let currentModalProfile=null;
+let currentModalPhotoIdx=0;
+
+function openProfile(id){
+  const all=[...DEMO_PROFILES];
+  const db=getDB();
+  Object.values(db.users).forEach(u=>{if(u.verified)all.push(u);});
+  const p=all.find(x=>x.id===id);
+  if(!p)return;
+  currentModalProfile=p;currentModalPhotoIdx=0;
+  const photos=p.photos&&p.photos.length?p.photos:['https://i.pravatar.cc/400?img=50'];
+  document.getElementById('modal-img').src=photos[0];
+  document.getElementById('modal-name').textContent=p.name+', '+p.age;
+  document.getElementById('modal-location').textContent='📍 '+p.city;
+  document.getElementById('modal-bio').textContent=p.bio;
+  const intentCls={Fun:'intent-fun',Serious:'intent-serious',Friendship:'intent-friendship'};
+  const intentIcon={Fun:'😄',Serious:'💍',Friendship:'🤝'};
+  const ib=document.getElementById('modal-intent');
+  ib.className='modal-intent '+(intentCls[p.intent]||'');
+  ib.textContent=(intentIcon[p.intent]||'')+' '+p.intent;
+  document.getElementById('modal-details').innerHTML=`
+    <div class="detail-item"><div class="detail-label">Gender</div><div class="detail-value">${p.gender||'—'}</div></div>
+    <div class="detail-item"><div class="detail-label">Looking for</div><div class="detail-value">${p.intent}</div></div>
+    <div class="detail-item"><div class="detail-label">Verified via</div><div class="detail-value">${p.social||'Social'}</div></div>
+    <div class="detail-item"><div class="detail-label">City</div><div class="detail-value">${p.city}</div></div>
+  `;
+  const dots=document.getElementById('modal-dots');
+  dots.innerHTML=photos.map((_,i)=>`<div class="photo-dot${i===0?' on':''}" onclick="setModalPhoto(${i})"></div>`).join('');
+  const myLikes=likes[currentUser.id]||[];
+  const lb=document.getElementById('modal-like-btn');
+  if(myLikes.includes(p.id)){lb.classList.add('liked');lb.innerHTML='♥ Liked';}
+  else{lb.classList.remove('liked');lb.innerHTML='♥ Like';}
+  document.getElementById('profile-modal').classList.add('open');
+}
+
+function setModalPhoto(idx){
+  const p=currentModalProfile;
+  const photos=p.photos&&p.photos.length?p.photos:['https://i.pravatar.cc/400?img=50'];
+  currentModalPhotoIdx=idx;
+  document.getElementById('modal-img').src=photos[idx];
+  document.querySelectorAll('.photo-dot').forEach((d,i)=>d.classList.toggle('on',i===idx));
+}
+
+function closeModal(){document.getElementById('profile-modal').classList.remove('open');}
+
+function modalLike(){
+  if(!currentModalProfile)return;
+  if(!likes[currentUser.id])likes[currentUser.id]=[];
+  const arr=likes[currentUser.id];
+  const id=currentModalProfile.id;
+  const idx=arr.indexOf(id);
+  const lb=document.getElementById('modal-like-btn');
+  if(idx>-1){arr.splice(idx,1);lb.classList.remove('liked');lb.innerHTML='♥ Like';}
+  else{arr.push(id);lb.classList.add('liked');lb.innerHTML='♥ Liked';checkMutualLike(id);}
+  localStorage.setItem('spark_likes',JSON.stringify(likes));
+  renderDiscover(document.querySelector('.filter-chip.on')?.dataset.filter||'all');
+  renderMatches();
+}
+
+// ---- CHAT ----
+function getChatKey(theirId){
+  const ids=[currentUser.id,theirId].sort();
+  return ids.join('_');
+}
+
+function openChat(profileId){
+  const all=[...DEMO_PROFILES];
+  const db=getDB();
+  Object.values(db.users).forEach(u=>{if(u.verified)all.push(u);});
+  const p=all.find(x=>x.id===profileId);
+  if(!p)return;
+  chatTarget=p;
+  document.getElementById('chat-avatar').src=(p.photos&&p.photos[0])||'https://i.pravatar.cc/60?img=50';
+  document.getElementById('chat-name').textContent=p.name;
+  document.getElementById('block-modal-title').textContent='Block '+p.name+'?';
+  renderMessages();
+  switchView('chat');
+  document.getElementById('matches-badge').style.display='none';
+}
+
+function renderMessages(){
+  const wrap=document.getElementById('messages-wrap');
+  const key=getChatKey(chatTarget.id);
+  const convo=messages[key]||[];
+  if(!convo.length){
+    wrap.innerHTML='<div class="empty-state" style="padding:2rem;margin:auto"><div class="icon">💌</div><p>You matched! Say hello to '+chatTarget.name+'</p></div>';
+    return;
+  }
+  wrap.innerHTML=convo.map(m=>{
+    const mine=m.from===currentUser.id;
+    return`<div class="msg ${mine?'mine':'theirs'}">${m.text}<span class="msg-time">${m.time}</span></div>`;
+  }).join('');
+  wrap.scrollTop=wrap.scrollHeight;
+}
+
+function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text||!chatTarget)return;
+  const key=getChatKey(chatTarget.id);
+  if(!messages[key])messages[key]=[];
+  const now=new Date();
+  const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  messages[key].push({from:currentUser.id,text,time});
+  localStorage.setItem('spark_msgs',JSON.stringify(messages));
+  input.value='';
+  renderMessages();
+  setTimeout(()=>{simulateReply(key);},1500+(Math.random()*1500));
+}
+
+const autoReplies=["Haha that's so true! 😄","Tell me more!","I was just thinking the same thing.","Oh wow, really? That's interesting!","Ha, you seem fun! 😊","That's exactly how I feel too.","What do you like doing on weekends?","You have great taste!"];
+function simulateReply(key){
+  if(!messages[key])return;
+  const now=new Date();
+  const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  messages[key].push({from:chatTarget.id,text:autoReplies[Math.floor(Math.random()*autoReplies.length)],time});
+  localStorage.setItem('spark_msgs',JSON.stringify(messages));
+  if(chatTarget)renderMessages();
+}
+
+function chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+
+// ---- REPORT / BLOCK ----
+function openReportModal(){document.getElementById('report-modal').classList.add('open');closeModal();}
+function closeReportModal(){document.getElementById('report-modal').classList.remove('open');selectedReportOpt=null;document.querySelectorAll('.report-opt').forEach(o=>o.style.background='');}
+function selectReport(el){document.querySelectorAll('.report-opt').forEach(o=>{o.style.background='';o.style.color='';});el.style.background='#fce4ec';el.style.color='var(--rose)';selectedReportOpt=el.textContent;}
+function submitReport(){
+  if(!selectedReportOpt){showToast('Please select a reason.');return;}
+  closeReportModal();
+  showToast('Report submitted. We will review this profile.');
+}
+
+function openBlockModal(){document.getElementById('block-modal').classList.add('open');}
+function closeBlockModal(){document.getElementById('block-modal').classList.remove('open');}
+function submitBlock(){
+  if(!chatTarget)return;
+  if(!blockedUsers.includes(chatTarget.id))blockedUsers.push(chatTarget.id);
+  localStorage.setItem('spark_blocked',JSON.stringify(blockedUsers));
+  closeBlockModal();
+  showToast(chatTarget.name+' has been blocked.');
+  switchView('matches');
+  renderDiscover(document.querySelector('.filter-chip.on')?.dataset.filter||'all');
+  renderMatches();
+  chatTarget=null;
+}
+
+// ---- MY PROFILE ----
+function renderMyProfile(){
+  const p=currentUser;
+  document.getElementById('my-name').textContent=p.name+(p.age?', '+p.age:'');
+  document.getElementById('my-meta').textContent=(p.city||'')+(p.gender?' · '+p.gender:'');
+  document.getElementById('my-bio-disp').textContent=p.bio||'';
+  const intentCls={Fun:'intent-fun',Serious:'intent-serious',Friendship:'intent-friendship'};
+  const intentIcon={Fun:'😄',Serious:'💍',Friendship:'🤝'};
+  const ib=document.getElementById('my-intent-badge');
+  ib.className='modal-intent '+(intentCls[p.intent]||'');
+  ib.textContent=(intentIcon[p.intent]||'')+' '+(p.intent||'');
+  const av=document.getElementById('my-avatar');
+  av.src=(p.photos&&p.photos[0])||'https://i.pravatar.cc/80?img=33';
+  const pg=document.getElementById('my-photos-grid');
+  const photos=p.photos&&p.photos.length?p.photos:[];
+  const slots=Array.from({length:5},(_,i)=>photos[i]?`<div class="my-photo-slot"><img src="${photos[i]}" alt=""></div>`:`<div class="my-photo-slot" style="background:var(--rose-pale)"></div>`);
+  pg.innerHTML=slots.join('');
+}
+
+// ---- PHOTO UPLOAD ----
+function triggerUpload(idx){uploadingSlot=idx;document.getElementById('photo-input').click();}
+function handlePhotoUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    photoDataURLs[uploadingSlot]=ev.target.result;
+    const slot=document.querySelector(`.photo-slot[data-idx="${uploadingSlot}"]`);
+    slot.innerHTML=`<img src="${ev.target.result}" alt="photo"><button class="rm" onclick="removePhoto(event,${uploadingSlot})">✕</button>`;
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function removePhoto(e,idx){
+  e.stopPropagation();
+  photoDataURLs[idx]=null;
+  const slot=document.querySelector(`.photo-slot[data-idx="${idx}"]`);
+  slot.innerHTML='<span class="plus">+</span>';
+  slot.onclick=()=>triggerUpload(idx);
+}
+
+// ---- INTENT & SOCIAL ----
+function selectIntent(btn){
+  document.querySelectorAll('.intent-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedIntent=btn.dataset.intent;
+}
+function selectSocial(platform,container){
+  document.querySelectorAll('.social-opt').forEach(o=>o.classList.remove('selected'));
+  container.classList.add('selected');
+  container.querySelector('input[type=radio]').checked=true;
+  selectedSocial=platform;
+  const wrap=document.getElementById('social-url-wrap');
+  const lbl=document.getElementById('social-url-label');
+  const labels={instagram:'Instagram profile URL',facebook:'Facebook profile URL',linkedin:'LinkedIn profile URL'};
+  lbl.textContent=labels[platform]||'Profile URL';
+  wrap.classList.add('show');
+  document.getElementById('r-social-url').placeholder={instagram:'https://instagram.com/yourhandle',facebook:'https://facebook.com/yourname',linkedin:'https://linkedin.com/in/yourprofile'}[platform]||'https://...';
+}
+
+// ---- TOAST ----
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Close modals on overlay click
+document.getElementById('profile-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.getElementById('report-modal').addEventListener('click',function(e){if(e.target===this)closeReportModal();});
+document.getElementById('block-modal').addEventListener('click',function(e){if(e.target===this)closeBlockModal();});
+</script>
+</body>
+</html>
